@@ -22,7 +22,7 @@ percent identity, k-mer similarity, Levenshtein edit distance with traceback.
 ## Roadmap
 - [x] Sequence basics
 - [x] Edit distance (Levenshtein) with traceback
-- [ ] Global and local alignment (Needleman-Wunsch, Smith-Waterman)
+- [x] Global and local alignment (Needleman-Wunsch, Smith-Waterman) with BLOSUM62
 - [ ] Benchmark against EMBOSS
 - [ ] CLI, Docker
 - [ ] Coordinate conversion, REST API (later)
