@@ -7,7 +7,7 @@ benchmarked against BLAST and EMBOSS.
 
 ## Status
 In progress. Implemented so far: FASTA reading, validation, Hamming distance,
-percent identity, k-mer similarity.
+percent identity, k-mer similarity, Levenshtein edit distance with traceback.
 
 ## Install
 
@@ -21,7 +21,7 @@ percent identity, k-mer similarity.
 
 ## Roadmap
 - [x] Sequence basics
-- [ ] Edit distance (Levenshtein) with traceback
+- [x] Edit distance (Levenshtein) with traceback
 - [ ] Global and local alignment (Needleman-Wunsch, Smith-Waterman)
 - [ ] Benchmark against EMBOSS
 - [ ] CLI, Docker
