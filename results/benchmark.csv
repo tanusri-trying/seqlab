@@ -1,0 +1,6 @@
+pair,len_a,len_b,seqlab_global,needle,global_match,seqlab_local,water,local_match
+diverged_10pct,150,145,765,765.0,True,765,765.0,True
+diverged_30pct,150,146,624,624.0,True,628,628.0,True
+diverged_50pct,150,147,336,336.0,True,339,339.0,True
+diverged_70pct,150,150,232,232.0,True,241,241.0,True
+fragment,150,70,117,117.0,True,437,437.0,True
