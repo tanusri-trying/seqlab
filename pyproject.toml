@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Sequence comparison and alignment toolkit built from scratch"
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = ["typer>=0.9"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
@@ -18,3 +18,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.scripts]
+seqlab = "seqlab.cli:app"
