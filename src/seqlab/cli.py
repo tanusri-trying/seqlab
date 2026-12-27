@@ -5,9 +5,10 @@ from importlib.metadata import version as pkg_version
 
 import typer
 
+from seqlab.affine import needleman_wunsch_affine, smith_waterman_affine
 from seqlab.alignment import needleman_wunsch, smith_waterman
 from seqlab.edit_distance import levenshtein_distance, levenshtein_traceback
-from seqlab.matrices import BLOSUM62
+from seqlab.matrices import MATRICES
 from seqlab.report import alignment_stats, format_alignment, load_sequence
 
 app = typer.Typer(
@@ -23,7 +24,10 @@ class Mode(str, Enum):
 
 
 class Matrix(str, Enum):
+    blosum45 = "blosum45"
     blosum62 = "blosum62"
+    blosum80 = "blosum80"
+    pam250 = "pam250"
     dna = "dna"
 
 
@@ -37,20 +41,30 @@ def align(
     seq1: str = typer.Argument(..., help="FASTA file or raw sequence"),
     seq2: str = typer.Argument(..., help="FASTA file or raw sequence"),
     mode: Mode = typer.Option(Mode.global_, "--mode", "-m", help="global or local alignment"),
-    matrix: Matrix = typer.Option(Matrix.blosum62, "--matrix", help="blosum62 for proteins, dna for +1/-1"),
-    gap: int = typer.Option(4, "--gap", "-g", min=0, help="Penalty per gap column (positive number)"),
+    matrix: Matrix = typer.Option(Matrix.blosum62, "--matrix", help="protein matrix, or dna for +1/-1"),
+    gap: int = typer.Option(4, "--gap", "-g", min=0, help="Linear penalty per gap column (positive number)"),
+    gap_open: float = typer.Option(None, "--gap-open", min=0, help="Affine: cost of the first gap column"),
+    gap_extend: float = typer.Option(None, "--gap-extend", min=0, help="Affine: cost of each further gap column"),
 ):
     """Align two sequences (Needleman-Wunsch or Smith-Waterman)."""
+    affine = gap_open is not None or gap_extend is not None
+    if affine and (gap_open is None or gap_extend is None):
+        _fail("use --gap-open and --gap-extend together")
     try:
         a, b = load_sequence(seq1), load_sequence(seq2)
-        scoring = BLOSUM62 if matrix == Matrix.blosum62 else None
-        func = needleman_wunsch if mode == Mode.global_ else smith_waterman
-        score, top, bottom = func(a, b, matrix=scoring, gap=-gap)
+        scoring = None if matrix == Matrix.dna else MATRICES[matrix.value]
+        if affine:
+            func = needleman_wunsch_affine if mode == Mode.global_ else smith_waterman_affine
+            score, top, bottom = func(a, b, matrix=scoring, gap_open=gap_open, gap_extend=gap_extend)
+        else:
+            func = needleman_wunsch if mode == Mode.global_ else smith_waterman
+            score, top, bottom = func(a, b, matrix=scoring, gap=-gap)
     except ValueError as err:
         _fail(str(err))
     matches, length, pct, gaps = alignment_stats(top, bottom)
-    typer.echo(f"Mode: {mode.value} | matrix: {matrix.value} | gap penalty: {gap}")
-    typer.echo(f"Score: {score}")
+    penalty = f"gap open: {gap_open:g}, extend: {gap_extend:g}" if affine else f"gap penalty: {gap}"
+    typer.echo(f"Mode: {mode.value} | matrix: {matrix.value} | {penalty}")
+    typer.echo(f"Score: {score:g}")
     typer.echo(f"Identity: {matches}/{length} ({pct:.1f}%) | gap columns: {gaps}")
     if top:
         typer.echo("")
